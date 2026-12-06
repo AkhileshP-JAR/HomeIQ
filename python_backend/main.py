@@ -18,6 +18,15 @@ from datetime import datetime
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
 
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+
+STATIC_DIR = ROOT_DIR / "static"
+FAISS_DIR = BASE_DIR / "faiss_index"
+HOME_FACTS_FILE = BASE_DIR / "home_facts.txt"
+
 load_dotenv()
 
 app = FastAPI(title="HomeIQ Python Backend")
@@ -29,7 +38,7 @@ _embeddings = None
 def get_llm():
     global _llm
     if _llm is None:
-        _llm = init_chat_model(model_provider='groq', model='llama-3.1-8b-instant')
+        _llm = init_chat_model(model_provider='groq', model='openai/gpt-oss-20b')
     return _llm
 
 def get_embeddings():
@@ -96,7 +105,7 @@ class DeviceUpdate(BaseModel):
     state: str | int
 
 # Serve static files for the HTML/CSS frontend
-app.mount("/static", StaticFiles(directory="../static"), name="static")
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
@@ -105,7 +114,7 @@ async def favicon():
 
 @app.get("/")
 async def root():
-    return FileResponse("../static/index.html")
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 # --- Smart Home API Endpoints ---
 @app.get("/api/devices")

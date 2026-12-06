@@ -53,16 +53,16 @@ vector_store = None
 @app.on_event("startup")
 async def startup_event():
     global vector_store
-    index_name = "faiss_index"
+    index_name = str(FAISS_DIR)
     
     try:
         if os.path.exists(index_name):
             # Load existing cached FAISS index
             vector_store = FAISS.load_local(index_name, get_embeddings(), allow_dangerous_deserialization=True)
             print(f"Loaded existing FAISS memory from '{index_name}' cache.")
-        elif os.path.exists("home_facts.txt"):
+        elif HOME_FACTS_FILE.exists():
             # Auto-ingest the detailed home facts and cache them
-            with open("home_facts.txt", "r", encoding="utf-8") as f:
+            with open(HOME_FACTS_FILE, "r", encoding="utf-8") as f:
                 content = f.read()
             text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
             docs = [Document(page_content=content, metadata={"source": "home_facts"})]

@@ -1,31 +1,49 @@
+# import os
+# from fastapi import FastAPI, HTTPException
+# from pydantic import BaseModel
+# from typing import List, Optional
+# from dotenv import load_dotenv
+# from langchain_huggingface import HuggingFaceEmbeddings
+# from langchain.chat_models import init_chat_model
+# from langchain_community.vectorstores import FAISS
+# from langchain_core.messages import HumanMessage, SystemMessage
+# from langchain_text_splitters import CharacterTextSplitter
+# from langchain_core.documents import Document
+# from langchain_core.tools import tool
+# from langchain_core.messages import ToolMessage
+
+# import pandas as pd
+# from datetime import datetime
+
+# from fastapi.staticfiles import StaticFiles
+# from fastapi.responses import FileResponse, Response
+
+# from pathlib import Path
 import os
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from typing import List, Optional
-from dotenv import load_dotenv
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain.chat_models import init_chat_model
-from langchain_community.vectorstores import FAISS
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_text_splitters import CharacterTextSplitter
-from langchain_core.documents import Document
-from langchain_core.tools import tool
-from langchain_core.messages import ToolMessage
+from pathlib import Path
+from datetime import datetime
+from typing import Optional
 
 import pandas as pd
-from datetime import datetime
 
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
 
-from pathlib import Path
+from pydantic import BaseModel
+from dotenv import load_dotenv
+
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.tools import tool
+
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
 
 STATIC_DIR = ROOT_DIR / "static"
-FAISS_DIR = BASE_DIR / "faiss_index"
-HOME_FACTS_FILE = BASE_DIR / "home_facts.txt"
+# FAISS_DIR = BASE_DIR / "faiss_index"
+# HOME_FACTS_FILE = BASE_DIR / "home_facts.txt"
 
 load_dotenv()
 
@@ -41,40 +59,40 @@ def get_llm():
         _llm = init_chat_model(model_provider='groq', model='openai/gpt-oss-20b')
     return _llm
 
-def get_embeddings():
-    global _embeddings
-    if _embeddings is None:
-        _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-    return _embeddings
+# def get_embeddings():
+#     global _embeddings
+#     if _embeddings is None:
+#         _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+#     return _embeddings
 
 # Basic RAG components (In-memory for this phase)
-vector_store = None
+# vector_store = None
 
-@app.on_event("startup")
-async def startup_event():
-    global vector_store
-    index_name = str(FAISS_DIR)
+# @app.on_event("startup")
+# async def startup_event():
+#     global vector_store
+#     index_name = str(FAISS_DIR)
     
-    try:
-        if os.path.exists(index_name):
-            # Load existing cached FAISS index
-            vector_store = FAISS.load_local(index_name, get_embeddings(), allow_dangerous_deserialization=True)
-            print(f"Loaded existing FAISS memory from '{index_name}' cache.")
-        elif HOME_FACTS_FILE.exists():
-            # Auto-ingest the detailed home facts and cache them
-            with open(HOME_FACTS_FILE, "r", encoding="utf-8") as f:
-                content = f.read()
-            text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
-            docs = [Document(page_content=content, metadata={"source": "home_facts"})]
-            split_docs = text_splitter.split_documents(docs)
-            vector_store = FAISS.from_documents(split_docs, get_embeddings())
-            # Save to disk for future restarts
-            vector_store.save_local(index_name)
-            print(f"Ingested {len(split_docs)} documents and cached to '{index_name}'.")
-        else:
-            print("home_facts.txt not found. Starting with empty FAISS memory.")
-    except Exception as e:
-        print(f"Error initializing FAISS memory: {e}")
+#     try:
+#         if os.path.exists(index_name):
+#             # Load existing cached FAISS index
+#             vector_store = FAISS.load_local(index_name, get_embeddings(), allow_dangerous_deserialization=True)
+#             print(f"Loaded existing FAISS memory from '{index_name}' cache.")
+#         elif HOME_FACTS_FILE.exists():
+#             # Auto-ingest the detailed home facts and cache them
+#             with open(HOME_FACTS_FILE, "r", encoding="utf-8") as f:
+#                 content = f.read()
+#             text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
+#             docs = [Document(page_content=content, metadata={"source": "home_facts"})]
+#             split_docs = text_splitter.split_documents(docs)
+#             vector_store = FAISS.from_documents(split_docs, get_embeddings())
+#             # Save to disk for future restarts
+#             vector_store.save_local(index_name)
+#             print(f"Ingested {len(split_docs)} documents and cached to '{index_name}'.")
+#         else:
+#             print("home_facts.txt not found. Starting with empty FAISS memory.")
+#     except Exception as e:
+#         print(f"Error initializing FAISS memory: {e}")
 
 # Simulated Smart Home Devices State
 simulated_devices: dict[str, dict] = {
@@ -97,9 +115,9 @@ class ChatResponse(BaseModel):
     response: str
     conversation_id: int
 
-class DocumentInput(BaseModel):
-    content: str
-    metadata: Optional[dict] = None
+# class DocumentInput(BaseModel):
+#     content: str
+#     metadata: Optional[dict] = None
 
 class DeviceUpdate(BaseModel):
     state: str | int
@@ -202,29 +220,29 @@ def get_reminders() -> str:
 tools = [update_device_state, add_reminder, get_reminders]
 # --- End LangChain Tools ---
 
-@app.post("/api/ingest")
-async def ingest_document(doc: DocumentInput):
-    global vector_store
-    text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
-    docs = [Document(page_content=doc.content, metadata=doc.metadata or {})]
-    split_docs = text_splitter.split_documents(docs)
+# @app.post("/api/ingest")
+# async def ingest_document(doc: DocumentInput):
+#     global vector_store
+#     text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
+#     docs = [Document(page_content=doc.content, metadata=doc.metadata or {})]
+#     split_docs = text_splitter.split_documents(docs)
     
-    if vector_store is None:
-        vector_store = FAISS.from_documents(split_docs, get_embeddings())
-    else:
-        vector_store.add_documents(split_docs)
+#     if vector_store is None:
+#         vector_store = FAISS.from_documents(split_docs, get_embeddings())
+#     else:
+#         vector_store.add_documents(split_docs)
     
-    return {"message": "Document ingested successfully"}
+#     return {"message": "Document ingested successfully"}
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
-    global vector_store
+    # global vector_store
     
-    context = ""
-    if vector_store is not None:
-        # Simple similarity search for RAG
-        search_results = vector_store.similarity_search(request.message, k=3)
-        context = "\n".join([doc.page_content for doc in search_results])
+    # context = ""
+    # if vector_store is not None:
+    #     # Simple similarity search for RAG
+    #     search_results = vector_store.similarity_search(request.message, k=3)
+    #     context = "\n".join([doc.page_content for doc in search_results])
     
     home_state_descriptions = []
     for d_id, d_info in simulated_devices.items():
@@ -254,8 +272,8 @@ async def chat(request: ChatRequest):
         "Current Home State:\n" + home_context
     )
     
-    if context:
-        system_prompt += f"\n\nUse the following retrieved knowledge about the home to help answer the user question:\n{context}"
+    # if context:
+    #     system_prompt += f"\n\nUse the following retrieved knowledge about the home to help answer the user question:\n{context}"
     
     messages = [
         SystemMessage(content=system_prompt),

@@ -2,7 +2,7 @@ fastapi
 uvicorn
 langchain
 # langchain-groq
-langchain-huggingface
+# langchain-huggingface
 python-dotenv
 # faiss-cpu
 # numpy

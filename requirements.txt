@@ -1,12 +1,13 @@
 fastapi
 uvicorn
 langchain
-langchain-groq
+# langchain-groq
 langchain-huggingface
 python-dotenv
-faiss-cpu
-numpy
+# faiss-cpu
+# numpy
 pandas
 pydantic
-sentence-transformers
+# chromadb
+# sentence-transformers
 langchain-text-splitters
